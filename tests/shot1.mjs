@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
+await page.goto('http://127.0.0.1:3000/login', { waitUntil: 'networkidle' });
+await page.screenshot({ path: 'docs/screenshots/01-login.png' });
+await page.fill('input[name="email"]', 'admin@mieayam.id');
+await page.fill('input[name="password"]', 'admin123');
+await page.click('button[type="submit"]');
+await page.waitForURL('**/admin', { timeout: 15000 });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: 'docs/screenshots/02-admin-dashboard.png' });
+console.log('URL:', page.url());
+console.log('ERRORS:', errors.slice(0,10));
+await browser.close();

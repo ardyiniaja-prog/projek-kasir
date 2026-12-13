@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+const page = await ctx.newPage();
+await page.goto('http://127.0.0.1:3000/login', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: /Kasir/ }).click();
+await page.click('button[type="submit"]');
+await page.waitForURL('**/kasir', { timeout: 15000 });
+await page.locator('button:has-text("Air Mineral")').first().click();
+await page.locator('button:has-text("Bayar")').last().click();
+await page.waitForTimeout(250);
+await page.getByRole('button', { name: /Selesaikan pembayaran/ }).click();
+await page.waitForURL('**/kasir/struk/**', { timeout: 20000 });
+const q = (await page.locator('body').innerText()).match(/A-\d{3}/)?.[0];
+console.log('AFTER CANCEL NEW QUEUE:', q, 'reused A-007:', q === 'A-007');
+await browser.close();
